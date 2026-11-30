@@ -11,6 +11,7 @@ const state = {
   sw: Object.hasOwn(SWITCHES, saved.sw) ? saved.sw : 'blue',
   layout: Object.hasOwn(LAYOUTS, saved.layout) ? saved.layout : 'single',
   muted: saved.muted === true,
+  volume: Number.isInteger(saved.volume) && saved.volume >= 0 && saved.volume <= 100 ? saved.volume : 100,
 };
 const save = () => {
   try { localStorage.setItem('keycap', JSON.stringify(state)); } catch { /* 저장이 막혀도 이번 방문 동안은 그대로 쓴다 */ }
@@ -20,7 +21,7 @@ const save = () => {
 const ctx = new AudioContext({ latencyHint: 'interactive' });
 if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iOS 무음 스위치가 켜져 있어도 들리게
 const master = ctx.createGain();
-master.gain.value = 0.9;
+master.gain.value = 0.9 * state.volume / 100;
 master.connect(ctx.destination);
 const VARIANTS = 4, banks = {}, ready = {}, lastPlayed = {};
 const loadWav = url => fetch(url)
@@ -161,16 +162,27 @@ if (widget) {
   });
   widget.onPick(v => {
     for (const f of Object.keys(setters)) if (v[f]) setters[f](v[f]);
+    if (Number.isInteger(v.volume) && v.volume >= 0 && v.volume <= 100) {
+      state.volume = v.volume;
+      master.gain.value = 0.9 * state.volume / 100;
+      save();
+      if (v.preview) play('down'); // 슬라이더를 놓으면 바뀐 크기로 한 번 들려준다
+    }
     if (typeof v.muted === 'boolean') {
       state.muted = v.muted;
       save();
     }
   });
-  widget.onHotkey(down => (down ? hold('hotkey', nextKey()) : letGo('hotkey')));
+  widget.onHotkey((slot, down) => (down ? hold(`hotkey:${slot}`, slot) : letGo(`hotkey:${slot}`)));
+  widget.onLegends(names => kc.setLegends(names));
   widget.onType((code, down) => (down ? hold(`type:${code}`, code % kc.keyCount()) : letGo(`type:${code}`)));
-  widget.onCapture(text => {
+  let capSlot = null; // 키를 정하는 중인 자리는 눌린 채로 빛나게 해서 어느 키캡인지 보여 준다
+  widget.onCapture((text, slot) => {
     hint.textContent = text ?? '';
     hint.classList.toggle('capture', text !== null);
+    if (capSlot !== null && !isHeld(capSlot)) kc.release(capSlot);
+    capSlot = slot;
+    if (slot !== null) kc.press(slot);
   });
 }
 

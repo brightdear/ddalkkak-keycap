@@ -1,0 +1,16 @@
+html, body { margin: 0; background: #2b2b2f; color: #f2f2f4; font: 13px system-ui, sans-serif; user-select: none; overflow: hidden; }
+#menu { padding: 4px; }
+.item {
+  display: flex; align-items: center; width: 100%; height: 30px; padding: 0 10px 0 4px; box-sizing: border-box;
+  border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; text-align: left; cursor: default;
+}
+.item:hover, .item:focus-visible { background: #3d3d43; outline: none; }
+.item:disabled { color: #77777f; background: none; }
+.mark { width: 26px; flex: none; text-align: center; font-size: 12px; }
+.label { flex: 1; white-space: nowrap; }
+.sub { color: #a8a8b2; font-size: 12px; white-space: nowrap; }
+.indent .mark { width: 40px; }
+hr { border: 0; border-top: 1px solid #44444b; margin: 4px 6px; }
+.volume { display: flex; align-items: center; height: 34px; padding: 0 10px 0 4px; }
+.volume input { flex: 1; min-width: 0; margin: 0 8px; accent-color: #8fb0ff; }
+.volume output { width: 2em; text-align: right; color: #a8a8b2; }

@@ -7,6 +7,8 @@ export const STYLES = { classic: '클래식 PBT', pudding: '푸딩', jelly: '투
 export const SWITCHES = { blue: '청축', brown: '갈축', red: '적축' };
 export const LAYOUTS = { single: '1키', row4: '일렬 4키', grid: '2x2' };
 const STEM_COLOR = { blue: 0x2f6bff, brown: 0x8a5a2b, red: 0xe03030 };
+const LEGEND_COLOR = { classic: '#3b3a36', pudding: '#f4f4f4', jelly: '#2a2d36' };
+const LEGEND_TEXT = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc', Backspace: '⌫' };
 
 const W = 1.8, H = 1.0, TAPER = 0.72, DISH = 0.07;
 const REST = 0.25, TRAVEL = 0.25, SWAP_TIME = 0.55;
@@ -67,6 +69,20 @@ function splitByHeight(geo, cutY) {
   out.addGroup(0, 3 * bottom, 0);
   out.addGroup(3 * bottom, 3 * (tris - bottom), 1);
   return out;
+}
+
+function drawLegend(k, style) {
+  const g = k.legendCanvas.getContext('2d');
+  g.clearRect(0, 0, 128, 128);
+  if (k.label) {
+    let size = 64;
+    do g.font = `bold ${size}px system-ui, sans-serif`; while (g.measureText(k.label).width > 104 && (size -= 4) > 16);
+    g.fillStyle = LEGEND_COLOR[style];
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(k.label, 64, 66);
+  }
+  k.legendTex.needsUpdate = true;
 }
 
 function buildCap(style, geo) {
@@ -136,6 +152,9 @@ export function createKeycap(canvas, { widget = false, style = 'jelly', sw = 'bl
   const stemGeos = [new THREE.BoxGeometry(0.12, 0.4, 0.42), new THREE.BoxGeometry(0.42, 0.4, 0.12)];
   const stemMat = new THREE.MeshStandardMaterial({ roughness: 0.4, color: STEM_COLOR[sw] });
   const geo = keycapGeometry();
+  // 키 이름 판은 키캡 윗면(둥근 모서리 안쪽의 평평한 면) 바로 위에 둔다
+  geo.computeBoundingBox();
+  const legendGeo = new THREE.PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2).translate(0, geo.boundingBox.max.y + H / 2 + 0.004, 0);
 
   // 키마다 빛과 눌림이 따로라 재질도 키마다 만든다. 셰이더는 같아서 컴파일은 한 번이면 된다
   function makeKey() {
@@ -158,9 +177,16 @@ export function createKeycap(canvas, { widget = false, style = 'jelly', sw = 'bl
       plunger.add(m);
     }
     plunger.add(holder);
+    const legendCanvas = document.createElement('canvas');
+    legendCanvas.width = legendCanvas.height = 128;
+    const legendTex = new THREE.CanvasTexture(legendCanvas);
+    legendTex.colorSpace = THREE.SRGBColorSpace;
+    const legend = new THREE.Mesh(legendGeo, new THREE.MeshBasicMaterial({ map: legendTex, transparent: true, depthWrite: false }));
+    legend.raycast = () => {};
+    holder.add(legend);
     root.add(lower, upper, led, halo, plunger);
     const caps = Object.fromEntries(Object.keys(STYLES).map(s => [s, buildCap(s, geo)]));
-    return { root, lower, upper, ledMat, halo, plunger, holder, caps, cap: null, held: false, press: 0, vel: 0, glow: 0 };
+    return { root, lower, upper, ledMat, halo, plunger, holder, caps, legendCanvas, legendTex, label: '', cap: null, held: false, press: 0, vel: 0, glow: 0 };
   }
   const keys = Array.from({ length: MAX_KEYS }, makeKey);
 
@@ -180,6 +206,7 @@ export function createKeycap(canvas, { widget = false, style = 'jelly', sw = 'bl
       k.cap = k.caps[s];
       k.holder.add(k.cap.group);
       k.lower.material = k.upper.material = mat;
+      drawLegend(k, s);
     }
   }
   mountCap(style);
@@ -334,6 +361,12 @@ export function createKeycap(canvas, { widget = false, style = 'jelly', sw = 'bl
     setStyle,
     setLayout,
     setSwitch: s => stemMat.color.set(STEM_COLOR[s]),
+    setLegends(names) {
+      keys.forEach((k, i) => {
+        k.label = LEGEND_TEXT[names[i]] ?? names[i] ?? '';
+        drawLegend(k, current);
+      });
+    },
     keyCount: () => active.length,
     press(i) {
       const k = active[i];

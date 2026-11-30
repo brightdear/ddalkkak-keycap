@@ -30,6 +30,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "menu-preload.js",
       "webpath.js",
       "web/**/*",
       "!web/.*",
