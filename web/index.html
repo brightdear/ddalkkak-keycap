@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UIiVg22PC4ABTdJ22WSTrliOLGvfsog+qnGKL+MGxbk='; img-src 'self' data: blob:">
+<title>딸깍 키캡</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<canvas id="scene" tabindex="0" role="button" aria-label="키캡. 누르면 딸깍 소리가 납니다"></canvas>
+<p id="hint">눌러 보세요</p>
+<nav class="panel" aria-label="키캡 바꾸기">
+  <div class="group" role="group" aria-label="키 배열">
+    <button type="button" data-layout="single">1키</button>
+    <button type="button" data-layout="row4">일렬 4키</button>
+    <button type="button" data-layout="grid">2x2</button>
+  </div>
+  <div class="group" role="group" aria-label="키캡 모양">
+    <button type="button" data-style="classic">클래식</button>
+    <button type="button" data-style="pudding">푸딩</button>
+    <button type="button" data-style="jelly">젤리</button>
+  </div>
+  <div class="group" role="group" aria-label="스위치 축">
+    <button type="button" data-sw="blue">청축</button>
+    <button type="button" data-sw="brown">갈축</button>
+    <button type="button" data-sw="red">적축</button>
+  </div>
+</nav>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "name": "keycap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "누르면 딸깍, 바탕화면 키캡 키링",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "python -m http.server 5173 -d web",
+    "test": "node --test",
+    "pack": "electron-packager . Keycap --platform=win32 --arch=x64 --out=dist --overwrite \"--ignore=^/dist\" \"--ignore=^/test\" \"--ignore=^/[.]\" \"--ignore=^/web/[.]\" --asar.unpack=*.node",
+    "postinstall": "node -e \"for (const f of ['build/three.module.js','build/three.core.js','examples/jsm/controls/OrbitControls.js','examples/jsm/geometries/RoundedBoxGeometry.js','examples/jsm/environments/RoomEnvironment.js']) require('fs').cpSync('node_modules/three/'+f, 'web/vendor/three/'+f)\"",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "three": "^0.187.0"
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.5"
+  },
+  "build": {
+    "appId": "app.keycap.widget",
+    "productName": "Keycap",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "webpath.js",
+      "web/**/*",
+      "!web/.*",
+      "!web/.*/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "딸깍 키캡",
+      "uninstallDisplayName": "딸깍 키캡",
+      "artifactName": "KeycapSetup-${version}.exe"
+    },
+    "npmRebuild": false
+  }
+}
